@@ -1,6 +1,9 @@
 {
 	"version": 1,
-	"flameworkVersion": "1.3.2",
-	"identifiers": {},
+	"flameworkVersion": "1.1.0",
+	"identifiers": {
+		"treasure-hunt:out/server/services/TerrainService@TerrainService": "server/services/TerrainService@TerrainService",
+		"treasure-hunt:out/server/services/ToolService@ToolService": "server/services/ToolService@ToolService"
+	},
 	"metadata": {}
 }

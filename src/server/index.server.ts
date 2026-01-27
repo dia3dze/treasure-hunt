@@ -1,4 +1,8 @@
-import { Flamework } from "@flamework/core";
+import { TerrainService } from "./services/TerrainService";
+import { ToolService } from "./services/ToolService";
 
-Flamework.addPaths("src/server/TerrainService.ts");
-Flamework.ignite();
+const terrainService = new TerrainService();
+const toolService = new ToolService();
+
+terrainService.init();
+toolService.init();

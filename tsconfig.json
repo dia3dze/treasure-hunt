@@ -16,9 +16,7 @@
         "typeRoots": ["node_modules/@rbxts"],
         "noLib": true,
         "moduleDetection": "force",
-        "allowSyntheticDefaultImports": true,
-
-        "plugins": [{ "transform": "rbxts-transformer-flamework" }]
+        "allowSyntheticDefaultImports": true
     },
     "include": ["src"]
 }

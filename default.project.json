@@ -1,5 +1,5 @@
 {
-    "name": "my-project",
+    "name": "treasure-hunt",
     "tree": {
         "$className": "DataModel",
         "ReplicatedStorage": {
@@ -7,26 +7,20 @@
             "rbxts_include": {
                 "$path": "include",
                 "node_modules": {
-                    "$path": "node_modules/@rbxts"
+                    "$className": "Folder",
+                    "@rbxts": {
+                        "$path": "node_modules/@rbxts"
+                    },
+                    "@flamework": {
+                        "$path": "node_modules/@flamework"
+                    }
                 }
-            },
-            "Shared": {
-                "$path": "out/shared"
             }
         },
         "ServerScriptService": {
             "$className": "ServerScriptService",
-            "Server": {
+            "TS": {
                 "$path": "out/server"
-            }
-        },
-        "StarterPlayer": {
-            "$className": "StarterPlayer",
-            "StarterPlayerScripts": {
-                "$className": "StarterPlayerScripts",
-                "Client": {
-                    "$path": "out/client"
-                }
             }
         }
     }

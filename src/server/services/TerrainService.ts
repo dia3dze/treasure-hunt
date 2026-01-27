@@ -1,5 +1,3 @@
-import { Service, OnStart } from "@flamework/core";
-
 const TERRAIN_LAYERS = [
     { material: Enum.Material.Grass, height: 4 },
     { material: Enum.Material.Ground, height: 36 },
@@ -12,11 +10,10 @@ const TERRAIN_LAYERS = [
     { material: Enum.Material.CrackedLava, height: 40 },
 ];
 
-@Service()
-export class TerrainService implements OnStart {
+export class TerrainService {
     private terrain = game.Workspace.Terrain;
 
-    onStart(): void {
+    init() {
         this.generateTerrain();
     }
 
