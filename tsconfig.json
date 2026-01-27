@@ -1,0 +1,22 @@
+{
+    "compilerOptions": {
+        "outDir": "out",
+        "rootDir": "src",
+        "module": "commonjs",
+        "strict": true,
+        "moduleResolution": "Node",
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "downlevelIteration": true,
+        "declaration": false,
+        "target": "ESNext",
+        "jsx": "react",
+        "jsxFactory": "Roact.createElement",
+        "jsxFragmentFactory": "Roact.createFragment",
+        "typeRoots": ["node_modules/@rbxts"],
+        "noLib": true,
+        "moduleDetection": "force",
+        "allowSyntheticDefaultImports": true
+    },
+    "include": ["src"]
+}
