@@ -15,12 +15,21 @@
                         "$path": "node_modules/@flamework"
                     }
                 }
+            },
+            "shared": {
+                "$path": "out/shared"
             }
         },
         "ServerScriptService": {
             "$className": "ServerScriptService",
             "TS": {
                 "$path": "out/server"
+            }
+        },
+        "StarterPlayer": {
+            "$className": "StarterPlayer",
+            "StarterPlayerScripts": {
+                "$path": "out/client"
             }
         }
     }

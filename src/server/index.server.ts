@@ -1,8 +1,7 @@
 import { TerrainService } from "./services/TerrainService";
-import { ToolService } from "./services/ToolService";
+import { InventoryService } from "./services/InventoryService";
 
 const terrainService = new TerrainService();
-const toolService = new ToolService();
-
 terrainService.init();
-toolService.init();
+const inventoryService = new InventoryService();
+inventoryService.init();
