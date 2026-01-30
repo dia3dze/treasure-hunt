@@ -13,21 +13,26 @@ export abstract class BaseShovel {
     }
 
     protected onToolActivated(): void {
+        const terrain = game.Workspace.Terrain;
         const player = game.GetService("Players").LocalPlayer;
-        const character = player.Character;
-        if (!character) return;
+        const mouse = player.GetMouse();
 
-        const hrp = character.WaitForChild("HumanoidRootPart") as Part;
-        const lookDir = hrp.CFrame.LookVector;
+        const targetPos = mouse.Hit.Position;
+        const hrp = player.Character?.WaitForChild("HumanoidRootPart") as Part;
+        const distance = hrp.Position.sub(targetPos).Magnitude;
 
-        const sphere = new Instance("Part");
-        sphere.Shape = Enum.PartType.Ball;
-        sphere.Anchored = true;
-        sphere.Parent = game.Workspace;
-        sphere.Size = new Vector3(this.digArea, this.digArea, this.digArea);
-        sphere.Position = hrp.Position.add(lookDir.mul(this.activeDistance));
+        if (distance > this.activeDistance) return;
 
-        game.GetService("Debris").AddItem(sphere, 1);
-        print("the shovel was clicked");
+        terrain.FillBall(targetPos, this.digArea, Enum.Material.Air);
+
+        // const sphere = new Instance("Part");
+        // sphere.Shape = Enum.PartType.Ball;
+        // sphere.Anchored = true;
+        // sphere.Size = new Vector3(this.digArea, this.digArea, this.digArea);
+        // sphere.Position = targetPos;
+        // sphere.CanCollide = false;
+        // sphere.CanTouch = false;
+        // sphere.Parent = game.Workspace;
+        // game.GetService("Debris").AddItem(sphere, 1);
     }
 }
