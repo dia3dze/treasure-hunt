@@ -1,9 +1,7 @@
 export abstract class BaseShovel {
-    private player: Player = game.GetService("Players").LocalPlayer;
-
-    private tool: Tool;
     protected abstract digArea: number;
     protected abstract activeDistance: number;
+    protected tool: Tool;
 
     constructor(toolInstance: Tool) {
         this.tool = toolInstance;
@@ -15,21 +13,21 @@ export abstract class BaseShovel {
     }
 
     protected onToolActivated(): void {
-        const hrp = this.player
-            .WaitForChild("Character")
-            .WaitForChild("HumanoidRootPart") as Part;
+        const player = game.GetService("Players").LocalPlayer;
+        const character = player.Character;
+        if (!character) return;
 
+        const hrp = character.WaitForChild("HumanoidRootPart") as Part;
         const lookDir = hrp.CFrame.LookVector;
 
         const sphere = new Instance("Part");
         sphere.Shape = Enum.PartType.Ball;
         sphere.Anchored = true;
-        sphere.Color = Color3.fromHex("#fff");
-        sphere.Transparency = 0.5;
+        sphere.Parent = game.Workspace;
         sphere.Size = new Vector3(this.digArea, this.digArea, this.digArea);
-
         sphere.Position = hrp.Position.add(lookDir.mul(this.activeDistance));
 
-        sphere.Parent = game.GetService("Workspace");
+        game.GetService("Debris").AddItem(sphere, 1);
+        print("the shovel was clicked");
     }
 }

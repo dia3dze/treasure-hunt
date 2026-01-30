@@ -1,5 +1,4 @@
 import { InventoryController } from "./controllers/InventoryController";
 
-let inventoryController = new InventoryController();
-
+const inventoryController = new InventoryController();
 inventoryController.init();
