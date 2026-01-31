@@ -1,0 +1,11 @@
+[
+    { "material": "Grass", "height": 4 },
+    { "material": "Ground", "height": 36 },
+    { "material": "Mud", "height": 20 },
+    { "material": "Rock", "height": 60 },
+    { "material": "Slate", "height": 80 },
+    { "material": "Granite", "height": 60 },
+    { "material": "Limestone", "height": 40 },
+    { "material": "Basalt", "height": 80 },
+    { "material": "CrackedLava", "height": 40 }
+]
