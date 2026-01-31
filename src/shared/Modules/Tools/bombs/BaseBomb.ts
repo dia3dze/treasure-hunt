@@ -1,3 +1,5 @@
+import { Net } from "../../packages/Net";
+
 export abstract class BaseBomb {
     protected abstract digArea: number;
     protected abstract reuseDelay: number;
@@ -28,8 +30,7 @@ export abstract class BaseBomb {
     }
 
     protected explode(payload: Part): void {
-        const terrain = game.Workspace.Terrain;
-        terrain.FillBall(payload.Position, this.digArea, Enum.Material.Air);
+        Net.send("Dig", payload.Position, this.digArea, 1000);
         payload.Destroy();
     }
 }

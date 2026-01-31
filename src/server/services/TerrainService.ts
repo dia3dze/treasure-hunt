@@ -1,3 +1,5 @@
+import { Net } from "../../shared/Modules/packages/Net";
+
 const TERRAIN_LAYERS = [
     { material: Enum.Material.Grass, height: 4 },
     { material: Enum.Material.Ground, height: 36 },
@@ -15,6 +17,20 @@ export class TerrainService {
 
     init() {
         this.generateTerrain();
+
+        Net.listen(
+            "Dig",
+            (player: Player, pos: Vector3, size: number, dist: number) => {
+                const char = player.Character;
+                if (!char) return;
+
+                const hrp = char.FindFirstChild("HumanoidRootPart") as Part;
+                if (!hrp) return;
+                if (hrp.Position.sub(pos).Magnitude > dist + 5) return;
+
+                this.terrain.FillBall(pos, size, Enum.Material.Air);
+            },
+        );
     }
 
     private generateTerrain() {
