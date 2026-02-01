@@ -16,5 +16,9 @@
         "dev": "concurrently \"bunx roblox-ts build --watch\" \"rojo serve\"",
         "build": "bunx roblox-ts build"
     },
-    "type": "module"
+    "type": "module",
+    "dependencies": {
+        "@rbxts/roact": "^3.0.1",
+        "@rbxts/services": "^1.6.0"
+    }
 }

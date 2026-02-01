@@ -106,7 +106,7 @@ export class TerrainService {
         // );
 
         // ai code:
-        Net.listen(
+        Net.onServerEvent(
             "Dig",
             (
                 player: Player,
@@ -158,6 +158,12 @@ export class TerrainService {
                             occupancy,
                         );
                     });
+                } else {
+                    Net.sendToClient(
+                        player,
+                        "NotifyFail",
+                        "Material too tough.",
+                    );
                 }
             },
         );

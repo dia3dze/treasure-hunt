@@ -25,7 +25,7 @@ export abstract class BaseShovel {
 
         if (hrp.Position.sub(targetPos).Magnitude > this.activeDistance) return;
 
-        Net.send(
+        Net.sendToServer(
             "Dig",
             targetPos,
             this.digArea,

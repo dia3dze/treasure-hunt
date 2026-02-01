@@ -31,7 +31,13 @@ export abstract class BaseBomb {
     }
 
     protected explode(payload: Part): void {
-        Net.send("Dig", payload.Position, this.digArea, 1000, this.toughness);
+        Net.sendToServer(
+            "Dig",
+            payload.Position,
+            this.digArea,
+            1000,
+            this.toughness,
+        );
         payload.Destroy();
     }
 }

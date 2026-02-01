@@ -4,6 +4,10 @@
   "workspaces": {
     "": {
       "name": "treasure-hunt",
+      "dependencies": {
+        "@rbxts/roact": "^3.0.1",
+        "@rbxts/services": "^1.6.0",
+      },
       "devDependencies": {
         "@rbxts/compiler-types": "^3.0.0-types.0",
         "@rbxts/types": "^1.0.904",
@@ -18,6 +22,10 @@
   },
   "packages": {
     "@rbxts/compiler-types": ["@rbxts/compiler-types@3.0.0-types.0", "", {}, "sha512-VGOHJPoL7+56NTatMGqQj3K7xWuzEV+aP4QD5vZiHu+bcff3kiTmtoadaF6NkJrmwfFAvbsd4Dg764ZjWNceag=="],
+
+    "@rbxts/roact": ["@rbxts/roact@3.0.1", "", {}, "sha512-1RVGy8PL078pXdrrYboiKftMKqB4YgYd4Sh/M3aWkhY2TKBBL+hlT1Om35cmCn8sKzdzQwzf2CbmcU49lHoNuw=="],
+
+    "@rbxts/services": ["@rbxts/services@1.6.0", "", {}, "sha512-YH02E1/tGHeMXB0Mam8qPdAZa2fjQWdylEscSL4Zn0RIaQeByYImA2qUsXM3nBdhcyKHDwltzSznDKyCGfFEWA=="],
 
     "@rbxts/types": ["@rbxts/types@1.0.904", "", {}, "sha512-NFVqtW/dmpdE9BdPHOEJP8BqoSOJrGieq5XQg7CnK4nLlcZ48+I82btmsP8a6jFdAtPzR7eqWPYdoIY4RuKAWg=="],
 

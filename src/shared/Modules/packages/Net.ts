@@ -8,7 +8,7 @@ export class Net {
         this.folder.Name = "Net";
     }
 
-    private static getRemote<T extends RemoteEvent | RemoteFunction>(
+    private static get<T extends RemoteEvent | RemoteFunction>(
         name: string,
         className: "RemoteEvent" | "RemoteFunction",
     ): T {
@@ -21,32 +21,50 @@ export class Net {
         return remote as T;
     }
 
-    static send(name: string, ...args: unknown[]): void {
-        this.getRemote<RemoteEvent>(name, "RemoteEvent").FireServer(...args);
+    static sendToServer(name: string, ...args: unknown[]): void {
+        this.get<RemoteEvent>(name, "RemoteEvent").FireServer(...args);
     }
 
-    static listen(
+    static sendToClient(
+        player: Player,
+        name: string,
+        ...args: unknown[]
+    ): void {
+        this.get<RemoteEvent>(name, "RemoteEvent").FireClient(player, ...args);
+    }
+
+    static onServerEvent(
         name: string,
         callback: (player: Player, ...args: any[]) => void,
     ): RBXScriptConnection {
-        return this.getRemote<RemoteEvent>(
-            name,
-            "RemoteEvent",
-        ).OnServerEvent.Connect(callback);
+        return this.get<RemoteEvent>(name, "RemoteEvent").OnServerEvent.Connect(
+            callback,
+        );
     }
 
-    static async invoke(name: string, ...args: unknown[]): Promise<unknown> {
-        return this.getRemote<RemoteFunction>(
-            name,
-            "RemoteFunction",
-        ).InvokeServer(...args);
+    static onClientEvent(
+        name: string,
+        callback: (...args: any[]) => void,
+    ): RBXScriptConnection {
+        return this.get<RemoteEvent>(name, "RemoteEvent").OnClientEvent.Connect(
+            callback,
+        );
     }
 
-    static handle(
+    static handleInvoke(
         name: string,
         callback: (player: Player, ...args: any[]) => unknown,
     ): void {
-        this.getRemote<RemoteFunction>(name, "RemoteFunction").OnServerInvoke =
+        this.get<RemoteFunction>(name, "RemoteFunction").OnServerInvoke =
             callback;
+    }
+
+    static async requestFromServer(
+        name: string,
+        ...args: unknown[]
+    ): Promise<unknown> {
+        return this.get<RemoteFunction>(name, "RemoteFunction").InvokeServer(
+            ...args,
+        );
     }
 }
