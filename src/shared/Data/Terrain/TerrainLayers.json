@@ -1,11 +1,11 @@
 [
-    { "material": "Grass", "height": 4 },
-    { "material": "Ground", "height": 36 },
-    { "material": "Mud", "height": 20 },
-    { "material": "Rock", "height": 60 },
-    { "material": "Slate", "height": 80 },
-    { "material": "Granite", "height": 60 },
-    { "material": "Limestone", "height": 40 },
-    { "material": "Basalt", "height": 80 },
-    { "material": "CrackedLava", "height": 40 }
+    { "material": "Grass", "height": 4, "toughness": 1 },
+    { "material": "Ground", "height": 36, "toughness": 1 },
+    { "material": "Mud", "height": 20, "toughness": 2 },
+    { "material": "Rock", "height": 60, "toughness": 2 },
+    { "material": "Slate", "height": 80, "toughness": 3 },
+    { "material": "Granite", "height": 60, "toughness": 4 },
+    { "material": "Limestone", "height": 40, "toughness": 5 },
+    { "material": "Basalt", "height": 80, "toughness": 6 },
+    { "material": "CrackedLava", "height": 40, "toughness": 7 }
 ]

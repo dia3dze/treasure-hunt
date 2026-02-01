@@ -3,6 +3,7 @@ import { Net } from "../../packages/Net";
 export abstract class BaseShovel {
     protected abstract digArea: number;
     protected abstract activeDistance: number;
+    protected abstract toughness: number;
     protected tool: Tool;
 
     constructor(toolInstance: Tool) {
@@ -24,6 +25,12 @@ export abstract class BaseShovel {
 
         if (hrp.Position.sub(targetPos).Magnitude > this.activeDistance) return;
 
-        Net.send("Dig", targetPos, this.digArea, this.activeDistance);
+        Net.send(
+            "Dig",
+            targetPos,
+            this.digArea,
+            this.activeDistance,
+            this.toughness,
+        );
     }
 }

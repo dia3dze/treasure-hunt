@@ -4,6 +4,7 @@ export abstract class BaseBomb {
     protected abstract digArea: number;
     protected abstract reuseDelay: number;
     protected abstract explosionDelay: number;
+    protected abstract toughness: number;
     protected tool: Tool;
 
     private onCooldown = false;
@@ -30,7 +31,7 @@ export abstract class BaseBomb {
     }
 
     protected explode(payload: Part): void {
-        Net.send("Dig", payload.Position, this.digArea, 1000);
+        Net.send("Dig", payload.Position, this.digArea, 1000, this.toughness);
         payload.Destroy();
     }
 }
