@@ -34,19 +34,23 @@ export class TerrainService {
         part.Anchored = true;
     }
 
+    // Don't change access logic, json has strings and we need Enum.Material
     private fillTerrainLayers() {
         const center = new Vector3(50, 0, 0);
         const size = new Vector3(100, 0, 100);
         let currentY = 0;
 
         for (const layer of TERRAIN_LAYERS) {
-            const material = (Enum.Material as any)[layer.material];
+            const material = Enum.Material[
+                layer.material as keyof typeof Enum.Material
+            ] as Enum.Material;
 
             this.terrain.FillBlock(
                 new CFrame(center.X, currentY - layer.height / 2, center.Z),
                 new Vector3(size.X, layer.height, size.Z),
                 material,
             );
+
             currentY -= layer.height;
         }
     }

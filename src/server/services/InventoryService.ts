@@ -19,7 +19,7 @@ export class InventoryService {
             .WaitForChild("Tools");
 
         for (const toolName of this.STARTING_TOOLS) {
-            const toolModel = toolsFolder.FindFirstChild(toolName);
+            const toolModel = toolsFolder.FindFirstChild(toolName, true);
             if (toolModel) {
                 toolModel.Clone().Parent = backpack;
             }
