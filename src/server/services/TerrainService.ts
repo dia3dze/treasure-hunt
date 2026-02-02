@@ -6,8 +6,9 @@ interface TerrainLayer {
     height: number;
     toughness: number;
 }
+
 const TERRAIN_LAYERS = TERRAIN_LAYERS_JSON as unknown as TerrainLayer[];
-const REGEN_DELAY = 150;
+const REGEN_DELAY = 5;
 
 export class TerrainService {
     private terrain = game.Workspace.Terrain;
@@ -28,10 +29,23 @@ export class TerrainService {
         }
     }
 
+    private getMaterialAtHeight(y: number): Enum.Material {
+        let currentY = 0;
+        for (const layer of TERRAIN_LAYERS) {
+            const nextY = currentY - layer.height;
+            if (y <= currentY && y > nextY) {
+                return Enum.Material[
+                    layer.material as keyof typeof Enum.Material
+                ] as Enum.Material;
+            }
+            currentY = nextY;
+        }
+        return Enum.Material.Rock;
+    }
+
     private generateTerrain() {
         let totalHeight = 0;
         for (const layer of TERRAIN_LAYERS) totalHeight += layer.height;
-
         this.createBorders(totalHeight);
         this.fillTerrainLayers();
     }
@@ -73,17 +87,15 @@ export class TerrainService {
     }
 
     private fillTerrainLayers() {
-        const center = new Vector3(50, 0, 0);
-        const size = new Vector3(100, 0, 100);
         let currentY = 0;
-
+        const center = new Vector3(50, 0, 0);
         for (const layer of TERRAIN_LAYERS) {
             const mat = Enum.Material[
                 layer.material as keyof typeof Enum.Material
             ] as Enum.Material;
             this.terrain.FillBlock(
                 new CFrame(center.X, currentY - layer.height / 2, center.Z),
-                new Vector3(size.X, layer.height, size.Z),
+                new Vector3(100, layer.height, 100),
                 mat,
             );
             currentY -= layer.height;
@@ -101,55 +113,53 @@ export class TerrainService {
                 toughness: number,
             ) => {
                 const char = player.Character;
-                if (!char) return;
+                const hrp = char?.FindFirstChild("HumanoidRootPart") as Part;
+                if (!hrp || hrp.Position.sub(pos).Magnitude > dist + 5) return;
 
-                const samplePos = pos.sub(new Vector3(0, 2, 0));
-                const region = new Region3(
-                    samplePos.sub(new Vector3(1, 1, 1)),
-                    samplePos.add(new Vector3(1, 1, 1)),
-                );
-                const [materials] = this.terrain.ReadVoxels(
-                    region.ExpandToGrid(4),
-                    4,
-                );
-                const targetMaterial = materials[0][0][0];
+                const checkRegion = new Region3(
+                    pos.sub(new Vector3(2, 4, 2)),
+                    pos.add(new Vector3(2, 2, 2)),
+                ).ExpandToGrid(4);
+                const [mCheck] = this.terrain.ReadVoxels(checkRegion, 4);
+                const targetMaterial = mCheck[0][0][0];
 
                 if (targetMaterial === Enum.Material.Air) return;
 
                 const req = this.materialToughness.get(targetMaterial) || 0;
                 if (toughness >= req) {
-                    const half = new Vector3(size, size, size).mul(0.5);
-                    const voxelRegion = new Region3(
-                        pos.sub(half),
-                        pos.add(half),
-                    ).ExpandToGrid(4);
-                    const [m, o] = this.terrain.ReadVoxels(voxelRegion, 4);
-
-                    // Deep copy original voxels for regeneration
-                    const backupM = m.map((layer) =>
-                        layer.map((row) => [...row]),
-                    );
-                    const backupO = o.map((layer) =>
-                        layer.map((row) => [...row]),
-                    );
-
                     const radius = size / 2;
-                    const resolution = m.size();
+                    const padding = radius + 6;
 
-                    for (let x = 0; x < resolution; x++) {
-                        for (let y = 0; y < resolution; y++) {
-                            for (let z = 0; z < resolution; z++) {
-                                const offset = new Vector3(
-                                    (x - resolution / 2) * 4,
-                                    (y - resolution / 2) * 4,
-                                    (z - resolution / 2) * 4,
+                    const voxelRegion = new Region3(
+                        pos.sub(new Vector3(padding, padding, padding)),
+                        pos.add(new Vector3(padding, padding, padding)),
+                    ).ExpandToGrid(4);
+
+                    const [m, o] = this.terrain.ReadVoxels(voxelRegion, 4);
+                    const sizeX = m.Size.X;
+                    const sizeY = m.Size.Y;
+                    const sizeZ = m.Size.Z;
+
+                    const minCorner = voxelRegion.CFrame.Position.sub(
+                        voxelRegion.Size.mul(0.5),
+                    );
+
+                    for (let x = 0; x < sizeX; x++) {
+                        for (let y = 0; y < sizeY; y++) {
+                            for (let z = 0; z < sizeZ; z++) {
+                                const voxelPos = minCorner.add(
+                                    new Vector3(
+                                        x * 4 + 2,
+                                        y * 4 + 2,
+                                        z * 4 + 2,
+                                    ),
                                 );
+                                const d = voxelPos.sub(pos).Magnitude;
+                                const threshold =
+                                    (radius + 2.5) *
+                                    (0.8 + math.random() * 0.5);
 
-                                // Randomize the radius threshold per voxel for jagged edges
-                                const randomRadius =
-                                    radius * (0.7 + math.random() * 0.6);
-
-                                if (offset.Magnitude < randomRadius) {
+                                if (d < threshold) {
                                     m[x][y][z] = Enum.Material.Air;
                                     o[x][y][z] = 0;
                                 }
@@ -158,14 +168,34 @@ export class TerrainService {
                     }
 
                     this.terrain.WriteVoxels(voxelRegion, 4, m, o);
-                    task.delay(REGEN_DELAY, () =>
-                        this.terrain.WriteVoxels(
+
+                    task.delay(REGEN_DELAY, () => {
+                        const [rm, ro] = this.terrain.ReadVoxels(
                             voxelRegion,
                             4,
-                            backupM,
-                            backupO,
-                        ),
-                    );
+                        );
+                        for (let x = 0; x < sizeX; x++) {
+                            for (let y = 0; y < sizeY; y++) {
+                                for (let z = 0; z < sizeZ; z++) {
+                                    const vPos = minCorner.add(
+                                        new Vector3(
+                                            x * 4 + 2,
+                                            y * 4 + 2,
+                                            z * 4 + 2,
+                                        ),
+                                    );
+                                    const d = vPos.sub(pos).Magnitude;
+                                    if (d < radius + 6) {
+                                        rm[x][y][z] = this.getMaterialAtHeight(
+                                            vPos.Y,
+                                        );
+                                        ro[x][y][z] = 1;
+                                    }
+                                }
+                            }
+                        }
+                        this.terrain.WriteVoxels(voxelRegion, 4, rm, ro);
+                    });
                 } else {
                     Net.sendToClient(
                         player,
