@@ -64,7 +64,7 @@ export class TerrainService {
                     Net.sendToClient(
                         player,
                         "NotifyFail",
-                        `Too tough! (Needs ${req})`,
+                        `Too tough! (Needs tier ${req} shovel)`,
                     );
                 }
             },
@@ -72,20 +72,61 @@ export class TerrainService {
     }
 
     private generateTerrain() {
-        const part = new Instance("Part", game.Workspace);
-        part.Position = new Vector3(-50, 0, 0);
-        part.Size = new Vector3(100, 1, 100);
-        part.Anchored = true;
+        let totalHeight = 0;
+        for (const layer of TERRAIN_LAYERS) totalHeight += layer.height;
 
+        this.createBorders(totalHeight);
+        this.fillTerrainLayers();
+    }
+
+    private createBorders(totalHeight: number) {
+        const center = new Vector3(50, -totalHeight / 2, 0);
+        const size = new Vector3(100, totalHeight, 100);
+
+        const makeWall = (cf: CFrame, s: Vector3) => {
+            const p = new Instance("Part");
+            p.Size = s;
+            p.CFrame = cf;
+            p.Anchored = true;
+            p.Material = Enum.Material.Slate;
+            p.Color = Color3.fromRGB(50, 50, 50);
+            p.Parent = game.Workspace;
+        };
+
+        makeWall(
+            new CFrame(center.X, -totalHeight - 0.5, center.Z),
+            new Vector3(size.X + 2, 1, size.Z + 2),
+        );
+        makeWall(
+            new CFrame(-0.5, center.Y, center.Z),
+            new Vector3(1, size.Y, size.Z),
+        );
+        makeWall(
+            new CFrame(100.5, center.Y, center.Z),
+            new Vector3(1, size.Y, size.Z),
+        );
+        makeWall(
+            new CFrame(center.X, center.Y, -50.5),
+            new Vector3(size.X, size.Y, 1),
+        );
+        makeWall(
+            new CFrame(center.X, center.Y, 50.5),
+            new Vector3(size.X, size.Y, 1),
+        );
+    }
+
+    private fillTerrainLayers() {
         const center = new Vector3(50, 0, 0);
+        const size = new Vector3(100, 0, 100);
         let currentY = 0;
+
         for (const layer of TERRAIN_LAYERS) {
             const mat = Enum.Material[
                 layer.material as keyof typeof Enum.Material
             ] as Enum.Material;
             this.terrain.FillBlock(
                 new CFrame(center.X, currentY - layer.height / 2, center.Z),
-                new Vector3(100, layer.height, 100),
+                new Vector3(size.X, layer.height, size.Z),
                 mat,
             );
             currentY -= layer.height;
