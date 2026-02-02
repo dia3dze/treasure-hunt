@@ -16,13 +16,14 @@ export abstract class BaseShovel {
     }
 
     protected onToolActivated(): void {
-        const terrain = game.Workspace.Terrain;
         const player = game.GetService("Players").LocalPlayer;
         const mouse = player.GetMouse();
+        const targetPos = mouse.Hit?.Position;
+        const hrp = player.Character?.FindFirstChild(
+            "HumanoidRootPart",
+        ) as Part;
 
-        const targetPos = mouse.Hit.Position;
-        const hrp = player.Character?.WaitForChild("HumanoidRootPart") as Part;
-
+        if (!targetPos || !hrp) return;
         if (hrp.Position.sub(targetPos).Magnitude > this.activeDistance) return;
 
         Net.sendToServer(

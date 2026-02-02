@@ -2,18 +2,26 @@
     "name": "treasure-hunt",
     "tree": {
         "$className": "DataModel",
+
         "ReplicatedStorage": {
             "rbxts_include": { "$path": "include" },
-            "shared": { "$path": "out/shared" }
+            "shared": { "$path": "out/shared" },
+
+            "node_modules": {
+                "$className": "Folder",
+                "@rbxts": {
+                    "$path": "node_modules/@rbxts"
+                }
+            }
         },
+
         "ServerScriptService": {
             "TS": { "$path": "out/server" }
         },
+
         "StarterPlayer": {
             "StarterPlayerScripts": {
-                "TS": {
-                    "$path": "out/client"
-                }
+                "TS": { "$path": "out/client" }
             }
         }
     }

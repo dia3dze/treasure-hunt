@@ -1,70 +1,71 @@
-const ReplicatedStorage = game.GetService("ReplicatedStorage");
+import { ReplicatedStorage, RunService } from "@rbxts/services";
+
+type SCallback = (p: Player, ...a: unknown[]) => void;
+type CCallback = (...a: unknown[]) => void;
 
 export class Net {
-    private static folder =
-        ReplicatedStorage.FindFirstChild("Net") ||
-        new Instance("Folder", ReplicatedStorage);
+    private static remote: RemoteEvent;
+    private static sMap = new Map<string, SCallback>();
+    private static cMap = new Map<string, CCallback>();
+
     static {
-        this.folder.Name = "Net";
+        const f =
+            ReplicatedStorage.FindFirstChild("Net") || new Instance("Folder");
+        f.Name = "Net";
+        f.Parent = ReplicatedStorage;
+
+        if (RunService.IsServer()) {
+            this.remote =
+                (f.FindFirstChild("Dispatcher") as RemoteEvent) ||
+                new Instance("RemoteEvent");
+            this.remote.Name = "Dispatcher";
+            this.remote.Parent = f;
+            (
+                this.remote.OnServerEvent as RBXScriptSignal<
+                    (p: Player, id: string, ...a: unknown[]) => void
+                >
+            ).Connect((p, id, ...a) => {
+                const cb = this.sMap.get(id);
+                if (cb) cb(p, ...a);
+            });
+        } else {
+            this.remote = f.WaitForChild("Dispatcher") as RemoteEvent;
+            (
+                this.remote.OnClientEvent as RBXScriptSignal<
+                    (id: string, ...a: unknown[]) => void
+                >
+            ).Connect((id, ...a) => {
+                const cb = this.cMap.get(id);
+                if (cb) cb(...a);
+            });
+        }
     }
 
-    private static get<T extends RemoteEvent | RemoteFunction>(
-        name: string,
-        className: "RemoteEvent" | "RemoteFunction",
-    ): T {
-        const existing = this.folder.FindFirstChild(name);
-        if (existing) return existing as T;
-
-        const remote = new Instance(className);
-        remote.Name = name;
-        remote.Parent = this.folder;
-        return remote as T;
+    static sendToServer(id: string, ...a: unknown[]) {
+        this.remote.FireServer(id, ...a);
     }
-
-    static sendToServer(name: string, ...args: unknown[]): void {
-        this.get<RemoteEvent>(name, "RemoteEvent").FireServer(...args);
+    static send(id: string, ...a: unknown[]) {
+        this.sendToServer(id, ...a);
     }
-
-    static sendToClient(
-        player: Player,
-        name: string,
-        ...args: unknown[]
-    ): void {
-        this.get<RemoteEvent>(name, "RemoteEvent").FireClient(player, ...args);
+    static sendToClient(p: Player, id: string, ...a: unknown[]) {
+        this.remote.FireClient(p, id, ...a);
     }
-
-    static onServerEvent(
-        name: string,
-        callback: (player: Player, ...args: any[]) => void,
-    ): RBXScriptConnection {
-        return this.get<RemoteEvent>(name, "RemoteEvent").OnServerEvent.Connect(
-            callback,
-        );
+    static onServerEvent<T extends unknown[]>(
+        id: string,
+        cb: (p: Player, ...a: T) => void,
+    ) {
+        this.sMap.set(id, cb as SCallback);
     }
-
-    static onClientEvent(
-        name: string,
-        callback: (...args: any[]) => void,
-    ): RBXScriptConnection {
-        return this.get<RemoteEvent>(name, "RemoteEvent").OnClientEvent.Connect(
-            callback,
-        );
+    static listen<T extends unknown[]>(
+        id: string,
+        cb: (p: Player, ...a: T) => void,
+    ) {
+        this.onServerEvent(id, cb);
     }
-
-    static handleInvoke(
-        name: string,
-        callback: (player: Player, ...args: any[]) => unknown,
-    ): void {
-        this.get<RemoteFunction>(name, "RemoteFunction").OnServerInvoke =
-            callback;
-    }
-
-    static async requestFromServer(
-        name: string,
-        ...args: unknown[]
-    ): Promise<unknown> {
-        return this.get<RemoteFunction>(name, "RemoteFunction").InvokeServer(
-            ...args,
-        );
+    static onClientEvent<T extends unknown[]>(
+        id: string,
+        cb: (...a: T) => void,
+    ) {
+        this.cMap.set(id, cb as CCallback);
     }
 }
