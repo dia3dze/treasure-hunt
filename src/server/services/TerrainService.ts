@@ -102,103 +102,88 @@ export class TerrainService {
                 const hrp = char?.FindFirstChild("HumanoidRootPart") as Part;
                 if (!hrp || hrp.Position.sub(pos).Magnitude > dist + 5) return;
 
-                const checkRegion = new Region3(
-                    pos.sub(new Vector3(2, 4, 2)),
-                    pos.add(new Vector3(2, 2, 2)),
+                const radius = size / 2;
+                const padding = radius + 6;
+                const voxelRegion = new Region3(
+                    pos.sub(new Vector3(padding, padding, padding)),
+                    pos.add(new Vector3(padding, padding, padding)),
                 ).ExpandToGrid(4);
-                const [mCheck] = this.terrain.ReadVoxels(checkRegion, 4);
-                const targetMaterial = mCheck[0][0][0];
 
-                if (targetMaterial === Enum.Material.Air) return;
+                const [m, o] = this.terrain.ReadVoxels(voxelRegion, 4);
+                const sizeX = m.Size.X;
+                const sizeY = m.Size.Y;
+                const sizeZ = m.Size.Z;
 
-                const req = this.materialToughness.get(targetMaterial) || 0;
-                if (toughness >= req) {
-                    const radius = size / 2;
-                    const padding = radius + 6;
-                    const voxelRegion = new Region3(
-                        pos.sub(new Vector3(padding, padding, padding)),
-                        pos.add(new Vector3(padding, padding, padding)),
-                    ).ExpandToGrid(4);
+                const backupM = table.create(sizeX) as Enum.Material[][][];
+                const backupO = table.create(sizeX) as number[][][];
+                const changedIndices: Vector3[] = [];
+                const minCorner = voxelRegion.CFrame.Position.sub(
+                    voxelRegion.Size.mul(0.5),
+                );
 
-                    const [m, o] = this.terrain.ReadVoxels(voxelRegion, 4);
-                    const sizeX = m.Size.X;
-                    const sizeY = m.Size.Y;
-                    const sizeZ = m.Size.Z;
+                let materialFound = false;
+                let tooToughCount = 0;
 
-                    const backupM = table.create(sizeX) as Enum.Material[][][];
-                    const backupO = table.create(sizeX) as number[][][];
-                    const changedIndices: Vector3[] = [];
+                for (let x = 0; x < sizeX; x++) {
+                    backupM[x] = table.create(sizeY);
+                    backupO[x] = table.create(sizeY);
+                    for (let y = 0; y < sizeY; y++) {
+                        backupM[x][y] = table.create(sizeZ);
+                        backupO[x][y] = table.create(sizeZ);
+                        for (let z = 0; z < sizeZ; z++) {
+                            const currentMat = m[x][y][z];
+                            backupM[x][y][z] = currentMat;
+                            backupO[x][y][z] = o[x][y][z];
 
-                    const minCorner = voxelRegion.CFrame.Position.sub(
-                        voxelRegion.Size.mul(0.5),
-                    );
+                            if (currentMat === Enum.Material.Air) continue;
+                            materialFound = true;
 
-                    for (let x = 0; x < sizeX; x++) {
-                        backupM[x] = table.create(sizeY);
-                        backupO[x] = table.create(sizeY);
-                        for (let y = 0; y < sizeY; y++) {
-                            backupM[x][y] = table.create(sizeZ);
-                            backupO[x][y] = table.create(sizeZ);
-                            for (let z = 0; z < sizeZ; z++) {
-                                backupM[x][y][z] = m[x][y][z];
-                                backupO[x][y][z] = o[x][y][z];
+                            const voxelPos = minCorner.add(
+                                new Vector3(x * 4 + 2, y * 4 + 2, z * 4 + 2),
+                            );
+                            const d = voxelPos.sub(pos).Magnitude;
+                            const threshold =
+                                (radius + 2.5) * (0.8 + math.random() * 0.5);
 
-                                const voxelPos = minCorner.add(
-                                    new Vector3(
-                                        x * 4 + 2,
-                                        y * 4 + 2,
-                                        z * 4 + 2,
-                                    ),
-                                );
-                                const d = voxelPos.sub(pos).Magnitude;
-                                const threshold =
-                                    (radius + 2.5) *
-                                    (0.8 + math.random() * 0.5);
-
-                                if (d < threshold) {
+                            if (d < threshold) {
+                                const req =
+                                    this.materialToughness.get(currentMat) || 0;
+                                if (toughness >= req) {
                                     m[x][y][z] = Enum.Material.Air;
                                     o[x][y][z] = 0;
                                     changedIndices.push(new Vector3(x, y, z));
+                                } else {
+                                    tooToughCount++;
                                 }
                             }
                         }
                     }
+                }
 
+                if (changedIndices.size() > 0) {
                     this.terrain.WriteVoxels(voxelRegion, 4, m, o);
-
                     task.delay(REGEN_DELAY, () => {
                         const [currM, currO] = this.terrain.ReadVoxels(
                             voxelRegion,
                             4,
                         );
-                        let needsWrite = false;
-
                         for (const idx of changedIndices) {
-                            const x = idx.X;
-                            const y = idx.Y;
-                            const z = idx.Z;
-
-                            if (currM[x][y][z] === Enum.Material.Air) {
-                                currM[x][y][z] = backupM[x][y][z];
-                                currO[x][y][z] = backupO[x][y][z];
-                                needsWrite = true;
+                            if (
+                                currM[idx.X][idx.Y][idx.Z] === Enum.Material.Air
+                            ) {
+                                currM[idx.X][idx.Y][idx.Z] =
+                                    backupM[idx.X][idx.Y][idx.Z];
+                                currO[idx.X][idx.Y][idx.Z] =
+                                    backupO[idx.X][idx.Y][idx.Z];
                             }
                         }
-
-                        if (needsWrite) {
-                            this.terrain.WriteVoxels(
-                                voxelRegion,
-                                4,
-                                currM,
-                                currO,
-                            );
-                        }
+                        this.terrain.WriteVoxels(voxelRegion, 4, currM, currO);
                     });
-                } else {
+                } else if (tooToughCount > 0) {
                     Net.sendToClient(
                         player,
                         "NotifyFail",
-                        `Too tough! (Needs tier ${req} shovel)`,
+                        "This ground is too tough for your shovel!",
                     );
                 }
             },
