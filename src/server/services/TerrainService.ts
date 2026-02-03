@@ -121,6 +121,7 @@ export class TerrainService {
                     voxelRegion.Size.mul(0.5),
                 );
 
+                const minedInfo: Record<string, number> = {};
                 let tooToughCount = 0;
 
                 for (let x = 0; x < sizeX; x++) {
@@ -147,6 +148,10 @@ export class TerrainService {
                                 const req =
                                     this.materialToughness.get(currentMat) || 0;
                                 if (toughness >= req) {
+                                    const matName = currentMat.Name;
+                                    minedInfo[matName] =
+                                        (minedInfo[matName] || 0) + 1;
+
                                     m[x][y][z] = Enum.Material.Air;
                                     o[x][y][z] = 0;
                                     changedIndices.push(new Vector3(x, y, z));
@@ -185,6 +190,7 @@ export class TerrainService {
                 }
 
                 if (changedIndices.size() > 0) {
+                    Net.sendToClient(player, "ClaimMinerals", minedInfo);
                     this.terrain.WriteVoxels(voxelRegion, 4, m, o);
                     task.delay(REGEN_DELAY, () => {
                         const [currM, currO] = this.terrain.ReadVoxels(
