@@ -103,7 +103,7 @@ export class TerrainService {
                 if (!hrp || hrp.Position.sub(pos).Magnitude > dist + 5) return;
 
                 const radius = size / 2;
-                const padding = radius + 6;
+                const padding = radius + 8;
                 const voxelRegion = new Region3(
                     pos.sub(new Vector3(padding, padding, padding)),
                     pos.add(new Vector3(padding, padding, padding)),
@@ -121,7 +121,6 @@ export class TerrainService {
                     voxelRegion.Size.mul(0.5),
                 );
 
-                let materialFound = false;
                 let tooToughCount = 0;
 
                 for (let x = 0; x < sizeX; x++) {
@@ -136,7 +135,6 @@ export class TerrainService {
                             backupO[x][y][z] = o[x][y][z];
 
                             if (currentMat === Enum.Material.Air) continue;
-                            materialFound = true;
 
                             const voxelPos = minCorner.add(
                                 new Vector3(x * 4 + 2, y * 4 + 2, z * 4 + 2),
@@ -155,6 +153,32 @@ export class TerrainService {
                                 } else {
                                     tooToughCount++;
                                 }
+                            }
+                        }
+                    }
+                }
+
+                for (let x = 1; x < sizeX - 1; x++) {
+                    for (let y = 1; y < sizeY - 1; y++) {
+                        for (let z = 1; z < sizeZ - 1; z++) {
+                            if (m[x][y][z] === Enum.Material.Air) continue;
+
+                            let neighborCount = 0;
+                            for (let nx = -1; nx <= 1; nx++) {
+                                for (let ny = -1; ny <= 1; ny++) {
+                                    for (let nz = -1; nz <= 1; nz++) {
+                                        if (nx === 0 && ny === 0 && nz === 0)
+                                            continue;
+                                        if (o[x + nx][y + ny][z + nz] > 0) {
+                                            neighborCount++;
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (neighborCount < 3) {
+                                m[x][y][z] = Enum.Material.Air;
+                                o[x][y][z] = 0;
                             }
                         }
                     }
@@ -183,7 +207,7 @@ export class TerrainService {
                     Net.sendToClient(
                         player,
                         "NotifyFail",
-                        "This ground is too tough for your shovel!",
+                        "This ground is too tough!",
                     );
                 }
             },
