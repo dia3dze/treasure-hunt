@@ -7,30 +7,12 @@ export class BackpackController {
     }
 
     private connectEvents() {
-        Net.onClientEvent(
-            "ClaimMinerals",
-            (minedInfo: Record<string, number>) => {
-                let mineralsYielded = 0;
-                for (const [terrainType, terrainMinedVolume] of pairs(
-                    minedInfo,
-                )) {
-                    let baseYield = this.getYieldCount(terrainType);
-                    mineralsYielded += terrainMinedVolume;
-                }
-                print("TODO: add the minerals to players backpack");
-                print(
-                    `TODO: make a display gui that tells players they mined ${mineralsYielded} minerals`,
-                );
-            },
-        );
-    }
-
-    private getYieldCount(terrainType: string): number {
-        for (const i of TERRAIN_DATA) {
-            if (i.material === terrainType) {
-                return i.yield;
-            }
-        }
-        return 0;
+        Net.onClientEvent("ClaimMinerals", (yieldedMinerals) => {
+            print(`this many minerals were yielded: ${yieldedMinerals}`);
+            print("TODO: add the minerals to players backpack");
+            print(
+                `TODO: make a display gui that tells players they mined ${yieldedMinerals} minerals`,
+            );
+        });
     }
 }
