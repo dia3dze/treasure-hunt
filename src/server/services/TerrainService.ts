@@ -33,11 +33,78 @@ export class TerrainService {
     private generateTerrain() {
         let totalHeight = 0;
         for (const layer of TERRAIN_LAYERS) totalHeight += layer.height;
-        this.createBorders(totalHeight);
+
+        const mapFolder =
+            game.Workspace.FindFirstChild("Map") ||
+            new Instance("Folder", game.Workspace);
+        mapFolder.Name = "Map";
+
+        this.createBorders(totalHeight, mapFolder);
+        this.createLobby(mapFolder);
         this.fillTerrainLayers();
     }
 
-    private createBorders(totalHeight: number) {
+    private createLobby(parent: Instance) {
+        const floor = new Instance("Part");
+        floor.Name = "LobbyFloor";
+        floor.Size = new Vector3(150, 1, 150);
+        floor.Position = new Vector3(-75, -0.5, 0);
+        floor.Anchored = true;
+        floor.Color = Color3.fromRGB(45, 45, 45);
+        floor.Material = Enum.Material.Concrete;
+        floor.Parent = parent;
+
+        this.createZone(
+            parent,
+            "SellZone",
+            new Vector3(-50, 0.1, 30),
+            Color3.fromRGB(0, 255, 120),
+            "SELL AREA",
+        );
+        this.createZone(
+            parent,
+            "ShopZone",
+            new Vector3(-50, 0.1, -30),
+            Color3.fromRGB(255, 220, 0),
+            "SHOP",
+        );
+    }
+
+    private createZone(
+        parent: Instance,
+        name: string,
+        pos: Vector3,
+        color: Color3,
+        labelText: string,
+    ) {
+        const zone = new Instance("Part");
+        zone.Name = name;
+        zone.Size = new Vector3(15, 0.2, 15);
+        zone.Position = pos;
+        zone.Anchored = true;
+        zone.CanCollide = false;
+        zone.Color = color;
+        zone.Material = Enum.Material.Neon;
+        zone.Parent = parent;
+
+        const gui = new Instance("BillboardGui");
+        gui.Size = new UDim2(0, 200, 0, 50);
+        gui.StudsOffset = new Vector3(0, 5, 0);
+        gui.Adornee = zone;
+        gui.AlwaysOnTop = true;
+        gui.Parent = zone;
+
+        const text = new Instance("TextLabel");
+        text.Size = new UDim2(1, 0, 1, 0);
+        text.BackgroundTransparency = 1;
+        text.Text = labelText;
+        text.TextColor3 = Color3.fromRGB(255, 255, 255);
+        text.TextScaled = true;
+        text.Font = Enum.Font.RobotoMono;
+        text.Parent = gui;
+    }
+
+    private createBorders(totalHeight: number, parent: Instance) {
         const center = new Vector3(50, -totalHeight / 2, 0);
         const size = new Vector3(100, totalHeight, 100);
 
@@ -48,7 +115,7 @@ export class TerrainService {
             p.Anchored = true;
             p.Material = Enum.Material.Slate;
             p.Color = Color3.fromRGB(50, 50, 50);
-            p.Parent = game.Workspace;
+            p.Parent = parent;
         };
 
         makeWall(

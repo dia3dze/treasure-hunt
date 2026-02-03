@@ -1,3 +1,4 @@
+import { Workspace } from "@rbxts/services";
 import { Net } from "../../packages/Net";
 
 export abstract class BaseBomb {
@@ -24,8 +25,12 @@ export abstract class BaseBomb {
 
         task.delay(this.reuseDelay, () => (this.onCooldown = false));
 
+        const propsFolder =
+            game.Workspace.FindFirstChild("Props") ||
+            new Instance("Folder", game.Workspace);
+        propsFolder.Name = "Props";
         const partPayload = this.tool.WaitForChild("Handle").Clone() as Part;
-        partPayload.Parent = game.Workspace;
+        partPayload.Parent = propsFolder;
         partPayload.CanCollide = true;
         task.delay(this.explosionDelay, () => this.explode(partPayload));
     }
