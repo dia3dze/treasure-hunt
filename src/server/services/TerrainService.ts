@@ -5,6 +5,7 @@ interface TerrainLayer {
     material: string;
     height: number;
     toughness: number;
+    yield: number;
 }
 
 const TERRAIN_LAYERS = TERRAIN_LAYERS_JSON as unknown as TerrainLayer[];
@@ -87,6 +88,7 @@ export class TerrainService {
             currentY -= layer.height;
         }
     }
+
     private setUpEvents() {
         Net.onServerEvent(
             "Dig",
@@ -151,7 +153,7 @@ export class TerrainService {
                                         (l) => l.material === currentMat.Name,
                                     );
                                     totalYield += layerData
-                                        ? (layerData as any).yield
+                                        ? layerData.yield
                                         : 0;
 
                                     m[x][y][z] = Enum.Material.Air;

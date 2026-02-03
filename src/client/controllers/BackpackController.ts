@@ -13,9 +13,7 @@ export class BackpackController {
             this.backpack + ammount <= this.backpackLimit
                 ? this.backpack + ammount
                 : this.backpackLimit;
-        print(
-            `TODO: add a interface telling player their backpack added some stuffz`,
-        );
+        Net.sendLocal("DepositedMinerals", ammount);
     }
 
     private widthdraw() {

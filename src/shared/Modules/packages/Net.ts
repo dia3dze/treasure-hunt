@@ -2,11 +2,14 @@ import { ReplicatedStorage, RunService } from "@rbxts/services";
 
 type SCallback = (p: Player, ...a: unknown[]) => void;
 type CCallback = (...a: unknown[]) => void;
+type LCallback = (...a: unknown[]) => void;
 
 export class Net {
     private static remote: RemoteEvent;
     private static sMap = new Map<string, SCallback>();
     private static cMap = new Map<string, CCallback>();
+    private static lEventMap = new Map<string, BindableEvent>();
+    private static lFuncMap = new Map<string, BindableFunction>();
 
     static {
         const f =
@@ -41,6 +44,24 @@ export class Net {
         }
     }
 
+    private static getLocalEvent(id: string): BindableEvent {
+        let b = this.lEventMap.get(id);
+        if (!b) {
+            b = new Instance("BindableEvent");
+            this.lEventMap.set(id, b);
+        }
+        return b;
+    }
+
+    private static getLocalFunc(id: string): BindableFunction {
+        let b = this.lFuncMap.get(id);
+        if (!b) {
+            b = new Instance("BindableFunction");
+            this.lFuncMap.set(id, b);
+        }
+        return b;
+    }
+
     static sendToServer(id: string, ...a: unknown[]) {
         this.remote.FireServer(id, ...a);
     }
@@ -67,5 +88,22 @@ export class Net {
         cb: (...a: T) => void,
     ) {
         this.cMap.set(id, cb as CCallback);
+    }
+
+    static sendLocal(id: string, ...a: unknown[]) {
+        this.getLocalEvent(id).Fire(...a);
+    }
+    static onLocalEvent<T extends unknown[]>(
+        id: string,
+        cb: (...a: T) => void,
+    ) {
+        return this.getLocalEvent(id).Event.Connect(cb as LCallback);
+    }
+
+    static invokeLocal(id: string, ...a: unknown[]) {
+        return this.getLocalFunc(id).Invoke(...a);
+    }
+    static handleLocal(id: string, cb: (...a: unknown[]) => unknown) {
+        this.getLocalFunc(id).OnInvoke = cb as (...args: any[]) => any;
     }
 }
