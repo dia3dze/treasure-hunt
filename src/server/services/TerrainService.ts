@@ -8,7 +8,7 @@ interface TerrainLayer {
 }
 
 const TERRAIN_LAYERS = TERRAIN_LAYERS_JSON as unknown as TerrainLayer[];
-const REGEN_DELAY = 5;
+const REGEN_DELAY = 150;
 
 export class TerrainService {
     private terrain = game.Workspace.Terrain;
@@ -27,20 +27,6 @@ export class TerrainService {
             ] as Enum.Material;
             this.materialToughness.set(mat, layer.toughness || 0);
         }
-    }
-
-    private getMaterialAtHeight(y: number): Enum.Material {
-        let currentY = 0;
-        for (const layer of TERRAIN_LAYERS) {
-            const nextY = currentY - layer.height;
-            if (y <= currentY && y > nextY) {
-                return Enum.Material[
-                    layer.material as keyof typeof Enum.Material
-                ] as Enum.Material;
-            }
-            currentY = nextY;
-        }
-        return Enum.Material.Rock;
     }
 
     private generateTerrain() {
@@ -129,7 +115,6 @@ export class TerrainService {
                 if (toughness >= req) {
                     const radius = size / 2;
                     const padding = radius + 6;
-
                     const voxelRegion = new Region3(
                         pos.sub(new Vector3(padding, padding, padding)),
                         pos.add(new Vector3(padding, padding, padding)),
@@ -140,13 +125,24 @@ export class TerrainService {
                     const sizeY = m.Size.Y;
                     const sizeZ = m.Size.Z;
 
+                    const backupM = table.create(sizeX) as Enum.Material[][][];
+                    const backupO = table.create(sizeX) as number[][][];
+                    const changedIndices: Vector3[] = [];
+
                     const minCorner = voxelRegion.CFrame.Position.sub(
                         voxelRegion.Size.mul(0.5),
                     );
 
                     for (let x = 0; x < sizeX; x++) {
+                        backupM[x] = table.create(sizeY);
+                        backupO[x] = table.create(sizeY);
                         for (let y = 0; y < sizeY; y++) {
+                            backupM[x][y] = table.create(sizeZ);
+                            backupO[x][y] = table.create(sizeZ);
                             for (let z = 0; z < sizeZ; z++) {
+                                backupM[x][y][z] = m[x][y][z];
+                                backupO[x][y][z] = o[x][y][z];
+
                                 const voxelPos = minCorner.add(
                                     new Vector3(
                                         x * 4 + 2,
@@ -162,6 +158,7 @@ export class TerrainService {
                                 if (d < threshold) {
                                     m[x][y][z] = Enum.Material.Air;
                                     o[x][y][z] = 0;
+                                    changedIndices.push(new Vector3(x, y, z));
                                 }
                             }
                         }
@@ -170,31 +167,32 @@ export class TerrainService {
                     this.terrain.WriteVoxels(voxelRegion, 4, m, o);
 
                     task.delay(REGEN_DELAY, () => {
-                        const [rm, ro] = this.terrain.ReadVoxels(
+                        const [currM, currO] = this.terrain.ReadVoxels(
                             voxelRegion,
                             4,
                         );
-                        for (let x = 0; x < sizeX; x++) {
-                            for (let y = 0; y < sizeY; y++) {
-                                for (let z = 0; z < sizeZ; z++) {
-                                    const vPos = minCorner.add(
-                                        new Vector3(
-                                            x * 4 + 2,
-                                            y * 4 + 2,
-                                            z * 4 + 2,
-                                        ),
-                                    );
-                                    const d = vPos.sub(pos).Magnitude;
-                                    if (d < radius + 6) {
-                                        rm[x][y][z] = this.getMaterialAtHeight(
-                                            vPos.Y,
-                                        );
-                                        ro[x][y][z] = 1;
-                                    }
-                                }
+                        let needsWrite = false;
+
+                        for (const idx of changedIndices) {
+                            const x = idx.X;
+                            const y = idx.Y;
+                            const z = idx.Z;
+
+                            if (currM[x][y][z] === Enum.Material.Air) {
+                                currM[x][y][z] = backupM[x][y][z];
+                                currO[x][y][z] = backupO[x][y][z];
+                                needsWrite = true;
                             }
                         }
-                        this.terrain.WriteVoxels(voxelRegion, 4, rm, ro);
+
+                        if (needsWrite) {
+                            this.terrain.WriteVoxels(
+                                voxelRegion,
+                                4,
+                                currM,
+                                currO,
+                            );
+                        }
                     });
                 } else {
                     Net.sendToClient(
