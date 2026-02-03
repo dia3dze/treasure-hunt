@@ -1,6 +1,7 @@
 import { Net } from "../../shared/Modules/packages/Net";
 import { NotifyDeposit } from "../UI/PopUps/NotifyDeposit";
 import { NotifyFail } from "../UI/PopUps/NotifyFail";
+import { ButtonTeleport } from "../UI/HUD/ButtonTeleport";
 
 import Roact from "@rbxts/roact";
 
@@ -24,5 +25,7 @@ export class GuiController {
             const handle = Roact.mount(element, playerGui);
             task.delay(1.5, () => Roact.unmount(handle));
         });
+
+        Roact.mount(Roact.createElement(ButtonTeleport), playerGui);
     }
 }
