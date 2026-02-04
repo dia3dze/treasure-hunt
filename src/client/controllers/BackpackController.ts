@@ -6,19 +6,28 @@ export class BackpackController {
 
     public init() {
         this.connectEvents();
+        // Initial sync
+        Net.sendLocal("BackpackUpdated", this.backpack, this.backpackLimit);
     }
 
     private deposit(ammount: number) {
+        const added =
+            this.backpack + ammount <= this.backpackLimit
+                ? ammount
+                : this.backpackLimit - this.backpack;
         this.backpack =
             this.backpack + ammount <= this.backpackLimit
                 ? this.backpack + ammount
                 : this.backpackLimit;
-        Net.sendLocal("DepositedMinerals", ammount);
+
+        Net.sendLocal("DepositedMinerals", added);
+        Net.sendLocal("BackpackUpdated", this.backpack, this.backpackLimit);
     }
 
     private widthdraw(): number {
         const ammount = this.backpack;
         this.backpack = 0;
+        Net.sendLocal("BackpackUpdated", this.backpack, this.backpackLimit);
         return ammount;
     }
 

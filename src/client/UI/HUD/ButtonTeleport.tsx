@@ -19,8 +19,8 @@ export function ButtonTeleport(): Roact.Element {
                 "TextButton",
                 {
                     Text: "TELEPORT",
-                    Size: new UDim2(0.3, 0, 0.1, 0),
-                    Position: new UDim2(0.5, 0, 0.9, 0),
+                    Size: new UDim2(0.25, 0, 0.08, 0),
+                    Position: new UDim2(0.5, 0, 0.98, 0),
                     AnchorPoint: new Vector2(0.5, 1),
                     BackgroundColor3: Color3.fromRGB(0, 120, 255),
                     TextColor3: Color3.fromRGB(255, 255, 255),
@@ -32,13 +32,13 @@ export function ButtonTeleport(): Roact.Element {
 
                     [Roact.Event.MouseEnter]: (rbx: TextButton) => {
                         TweenService.Create(rbx, tweenInfo, {
-                            Size: new UDim2(0.35, 0, 0.12, 0),
+                            Size: new UDim2(0.28, 0, 0.09, 0),
                         }).Play();
                     },
 
                     [Roact.Event.MouseLeave]: (rbx: TextButton) => {
                         TweenService.Create(rbx, tweenInfo, {
-                            Size: new UDim2(0.3, 0, 0.1, 0),
+                            Size: new UDim2(0.25, 0, 0.08, 0),
                         }).Play();
                     },
                 },

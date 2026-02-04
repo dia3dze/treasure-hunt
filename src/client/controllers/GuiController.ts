@@ -3,10 +3,13 @@ import { NotifyDeposit } from "../UI/PopUps/NotifyDeposit";
 import { NotifyFail } from "../UI/PopUps/NotifyFail";
 import { NotifySell } from "../UI/PopUps/NotifySell";
 import { ButtonTeleport } from "../UI/HUD/ButtonTeleport";
+import { BarBackpack } from "../UI/HUD/BarBackpack";
 
 import Roact from "@rbxts/roact";
 
 export class GuiController {
+    private barHandle?: Roact.Tree;
+
     public init() {
         const playerGui = game
             .GetService("Players")
@@ -33,6 +36,17 @@ export class GuiController {
             const handle = Roact.mount(element, playerGui);
             task.delay(1.5, () => Roact.unmount(handle));
         });
+
+        Net.onLocalEvent<[number, number]>(
+            "BackpackUpdated",
+            (current, limit) => {
+                if (this.barHandle) Roact.unmount(this.barHandle);
+                this.barHandle = Roact.mount(
+                    Roact.createElement(BarBackpack, { current, limit }),
+                    playerGui,
+                );
+            },
+        );
 
         Roact.mount(Roact.createElement(ButtonTeleport), playerGui);
     }
