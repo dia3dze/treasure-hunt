@@ -1,8 +1,17 @@
 import { WoodShovel } from "../../shared/Modules/Tools/Shovels/WoodShovel";
-import { KegBomb } from "../../shared/Modules/Tools/bombs/kegBomb";
+import { DynamiteStick } from "../../shared/Modules/Tools/bombs/DynamiteStick";
 
 export class InventoryService {
-    private readonly STARTING_TOOLS = ["WoodShovel", "KegBomb"];
+    // private readonly STARTING_TOOLS = ["WoodShovel", "DynamiteStick"];
+
+    private readonly STARTING_TOOLS = [
+        "WoodShovel",
+        "DynamiteStick",
+        "DynamiteStack",
+        "KegBomb",
+        "HandGranade",
+        "DemolitionCharge",
+    ];
 
     init() {
         game.GetService("Players").PlayerAdded.Connect((player) => {

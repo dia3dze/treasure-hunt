@@ -5,7 +5,11 @@ import { SteelShovel } from "../../shared/Modules/Tools/Shovels/SteelShovel";
 import { GoldShovel } from "../../shared/Modules/Tools/Shovels/GoldShovel";
 import { DiamondShovel } from "../../shared/Modules/Tools/Shovels/DiamondShovel";
 import { AdemantiteShovel } from "../../shared/Modules/Tools/Shovels/Ademantite";
+import { DynamiteStick } from "../../shared/Modules/Tools/bombs/DynamiteStick";
+import { DynamiteStack } from "../../shared/Modules/Tools/bombs/DynamiteStack";
+import { HandGranade } from "../../shared/Modules/Tools/bombs/HandGranade";
 import { KegBomb } from "../../shared/Modules/Tools/bombs/kegBomb";
+import { DemolitionCharge } from "../../shared/Modules/Tools/bombs/DemolitionCharge";
 
 type ToolCtor = new (tool: Tool) => unknown;
 
@@ -20,7 +24,11 @@ export class InventoryController {
         GoldShovel,
         DiamondShovel,
         AdemantiteShovel,
+        DynamiteStick,
+        DynamiteStack,
+        HandGranade,
         KegBomb,
+        DemolitionCharge,
     };
 
     init() {

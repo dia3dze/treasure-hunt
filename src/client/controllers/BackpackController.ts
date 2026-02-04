@@ -6,7 +6,6 @@ export class BackpackController {
 
     public init() {
         this.connectEvents();
-        // Initial sync
         Net.sendLocal("BackpackUpdated", this.backpack, this.backpackLimit);
     }
 
