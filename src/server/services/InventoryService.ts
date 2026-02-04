@@ -2,16 +2,7 @@ import { WoodShovel } from "../../shared/Modules/Tools/Shovels/WoodShovel";
 import { DynamiteStick } from "../../shared/Modules/Tools/bombs/DynamiteStick";
 
 export class InventoryService {
-    // private readonly STARTING_TOOLS = ["WoodShovel", "DynamiteStick"];
-
-    private readonly STARTING_TOOLS = [
-        "WoodShovel",
-        "DynamiteStick",
-        "DynamiteStack",
-        "KegBomb",
-        "HandGranade",
-        "DemolitionCharge",
-    ];
+    private readonly STARTING_TOOLS = ["WoodShovel", "DynamiteStick"];
 
     init() {
         game.GetService("Players").PlayerAdded.Connect((player) => {
@@ -22,16 +13,19 @@ export class InventoryService {
     }
 
     private giveDefaultInventory(player: Player) {
-        const backpack = player.WaitForChild("Backpack");
+        for (const toolName of this.STARTING_TOOLS) {
+            this.giveTool(player, toolName);
+        }
+    }
+
+    public giveTool(player: Player, toolName: string) {
+        const backpack = player.FindFirstChild("Backpack");
         const toolsFolder = game
             .GetService("ReplicatedStorage")
             .WaitForChild("Tools");
-
-        for (const toolName of this.STARTING_TOOLS) {
-            const toolModel = toolsFolder.FindFirstChild(toolName, true);
-            if (toolModel) {
-                toolModel.Clone().Parent = backpack;
-            }
+        const toolModel = toolsFolder.FindFirstChild(toolName, true);
+        if (toolModel && backpack) {
+            toolModel.Clone().Parent = backpack;
         }
     }
 }

@@ -37,9 +37,12 @@ export class BackpackController {
 
         Net.onClientEvent("RequestWithdraw", () => {
             const amount = this.widthdraw();
-            if (amount > 0) {
-                Net.sendToServer("FinalizeSell", amount);
-            }
+            if (amount > 0) Net.sendToServer("FinalizeSell", amount);
+        });
+
+        Net.onClientEvent("UpgradeBackpack", (newLimit: number) => {
+            this.backpackLimit = newLimit;
+            Net.sendLocal("BackpackUpdated", this.backpack, this.backpackLimit);
         });
     }
 }

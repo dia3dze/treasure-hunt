@@ -4,11 +4,13 @@ import { NotifyFail } from "../UI/PopUps/NotifyFail";
 import { NotifySell } from "../UI/PopUps/NotifySell";
 import { ButtonTeleport } from "../UI/HUD/ButtonTeleport";
 import { BarBackpack } from "../UI/HUD/BarBackpack";
+import { ShopGui } from "../UI/Shop/ShopGui";
 
 import Roact from "@rbxts/roact";
 
 export class GuiController {
     private barHandle?: Roact.Tree;
+    private shopHandle?: Roact.Tree;
 
     public init() {
         const playerGui = game
@@ -25,15 +27,19 @@ export class GuiController {
 
         Net.onLocalEvent<[number]>("DepositedMinerals", (ammount) => {
             if (ammount <= 0) return;
-            const element = Roact.createElement(NotifyDeposit, { ammount });
-            const handle = Roact.mount(element, playerGui);
+            const handle = Roact.mount(
+                Roact.createElement(NotifyDeposit, { ammount }),
+                playerGui,
+            );
             task.delay(1.5, () => Roact.unmount(handle));
         });
 
         Net.onClientEvent("NotifySell", (ammount: number) => {
             if (ammount <= 0) return;
-            const element = Roact.createElement(NotifySell, { ammount });
-            const handle = Roact.mount(element, playerGui);
+            const handle = Roact.mount(
+                Roact.createElement(NotifySell, { ammount }),
+                playerGui,
+            );
             task.delay(1.5, () => Roact.unmount(handle));
         });
 
@@ -47,6 +53,21 @@ export class GuiController {
                 );
             },
         );
+
+        Net.onClientEvent("OpenShop", () => {
+            if (this.shopHandle) return;
+            this.shopHandle = Roact.mount(
+                Roact.createElement(ShopGui, {
+                    onClose: () => {
+                        if (this.shopHandle) {
+                            Roact.unmount(this.shopHandle);
+                            this.shopHandle = undefined;
+                        }
+                    },
+                }),
+                playerGui,
+            );
+        });
 
         Roact.mount(Roact.createElement(ButtonTeleport), playerGui);
     }
