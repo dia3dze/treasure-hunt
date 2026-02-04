@@ -1,6 +1,7 @@
 import { Net } from "../../shared/Modules/packages/Net";
 import { NotifyDeposit } from "../UI/PopUps/NotifyDeposit";
 import { NotifyFail } from "../UI/PopUps/NotifyFail";
+import { NotifySell } from "../UI/PopUps/NotifySell";
 import { ButtonTeleport } from "../UI/HUD/ButtonTeleport";
 
 import Roact from "@rbxts/roact";
@@ -22,6 +23,13 @@ export class GuiController {
         Net.onLocalEvent<[number]>("DepositedMinerals", (ammount) => {
             if (ammount <= 0) return;
             const element = Roact.createElement(NotifyDeposit, { ammount });
+            const handle = Roact.mount(element, playerGui);
+            task.delay(1.5, () => Roact.unmount(handle));
+        });
+
+        Net.onClientEvent("NotifySell", (ammount: number) => {
+            if (ammount <= 0) return;
+            const element = Roact.createElement(NotifySell, { ammount });
             const handle = Roact.mount(element, playerGui);
             task.delay(1.5, () => Roact.unmount(handle));
         });

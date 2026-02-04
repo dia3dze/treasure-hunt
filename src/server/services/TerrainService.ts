@@ -60,6 +60,7 @@ export class TerrainService {
             new Vector3(-50, 0.1, 30),
             Color3.fromRGB(0, 255, 120),
             "SELL AREA",
+            "OnSellZoneTouched",
         );
         this.createZone(
             parent,
@@ -67,6 +68,7 @@ export class TerrainService {
             new Vector3(-50, 0.1, -30),
             Color3.fromRGB(255, 220, 0),
             "SHOP",
+            "OnShopZoneTouched",
         );
     }
 
@@ -76,6 +78,7 @@ export class TerrainService {
         pos: Vector3,
         color: Color3,
         labelText: string,
+        event: string,
     ) {
         const zone = new Instance("Part");
         zone.Name = name;
@@ -102,6 +105,13 @@ export class TerrainService {
         text.TextScaled = true;
         text.Font = Enum.Font.RobotoMono;
         text.Parent = gui;
+
+        zone.Touched.Connect((hit) => {
+            const player = game
+                .GetService("Players")
+                .GetPlayerFromCharacter(hit.Parent);
+            if (player) Net.sendLocal(event, player);
+        });
     }
 
     private createBorders(totalHeight: number, parent: Instance) {

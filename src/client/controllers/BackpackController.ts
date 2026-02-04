@@ -16,14 +16,22 @@ export class BackpackController {
         Net.sendLocal("DepositedMinerals", ammount);
     }
 
-    private widthdraw() {
+    private widthdraw(): number {
+        const ammount = this.backpack;
         this.backpack = 0;
-        print("the backpack was emptied");
+        return ammount;
     }
 
     private connectEvents() {
         Net.onClientEvent("ClaimMinerals", (yieldedMinerals: number) => {
             this.deposit(yieldedMinerals);
+        });
+
+        Net.onClientEvent("RequestWithdraw", () => {
+            const amount = this.widthdraw();
+            if (amount > 0) {
+                Net.sendToServer("FinalizeSell", amount);
+            }
         });
     }
 }
